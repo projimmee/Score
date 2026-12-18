@@ -33,9 +33,31 @@
             background: linear-gradient(135deg, #3b0764 0%, #581c87 40%, #7e22ce 100%);
             min-height: 100vh;
         }
+    
+        #rotateOverlay {
+            display: none;
+            position: fixed; inset: 0; z-index: 99999;
+            background: #3b0764;
+            color: white;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+        }
+        @media screen and (max-width: 900px) and (orientation: landscape) {
+            #rotateOverlay { display: flex; }
+            body > *:not(#rotateOverlay) { display: none !important; }
+        }
     </style>
 </head>
 <body class="login-bg">
+    <div id="rotateOverlay">
+        <i class="fas fa-mobile-alt text-5xl mb-4" style="transform:rotate(90deg)"></i>
+        <p class="text-lg font-semibold">กรุณาหมุนเครื่องเป็นแนวตั้ง</p>
+        <p class="text-sm text-purple-200 mt-2">เว็บนี้รองรับการแสดงผลแนวตั้งเท่านั้น</p>
+    </div>
+
     <div class="min-h-screen flex items-center justify-center px-4 py-12">
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
             <div class="bg-gradient-to-r from-purple-800 to-purple-600 text-white p-8 text-center">

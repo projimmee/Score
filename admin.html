@@ -24,9 +24,31 @@
             .admin-sticky { position: static !important; }
         }
         input, select, textarea, button { font-size: 16px !important; } /* กัน iOS zoom */
+    
+        #rotateOverlay {
+            display: none;
+            position: fixed; inset: 0; z-index: 99999;
+            background: #3b0764;
+            color: white;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+        }
+        @media screen and (max-width: 900px) and (orientation: landscape) {
+            #rotateOverlay { display: flex; }
+            body > *:not(#rotateOverlay) { display: none !important; }
+        }
     </style>
 </head>
 <body class="bg-purple-50 text-gray-800">
+    <div id="rotateOverlay">
+        <i class="fas fa-mobile-alt text-5xl mb-4" style="transform:rotate(90deg)"></i>
+        <p class="text-lg font-semibold">กรุณาหมุนเครื่องเป็นแนวตั้ง</p>
+        <p class="text-sm text-purple-200 mt-2">เว็บนี้รองรับการแสดงผลแนวตั้งเท่านั้น</p>
+    </div>
+
     <nav class="bg-purple-900 text-white shadow-lg sticky top-0 z-50">
         <div class="container mx-auto px-4">
             <div class="flex justify-between items-center py-3">
@@ -260,11 +282,26 @@
                             <div>
                                 <label class="block text-sm font-medium mb-1">โลโก้ทีม</label>
                                 <input type="file" id="t_logoFile" accept="image/*" class="w-full text-sm border border-purple-200 rounded-lg px-3 py-2">
-                                <p class="text-xs text-gray-500 mt-1">รองรับ JPG, PNG — จะแปลงเป็น Base64 อัตโนมัติ</p>
+                                <p class="text-xs text-gray-500 mt-1">JPG/PNG สูงสุด 500KB (Base64)</p>
                                 <input type="hidden" id="t_logoBase64">
                                 <div class="mt-3 flex items-center gap-3">
                                     <img id="t_logoPreview" src="" alt="" class="hidden w-16 h-16 rounded-full object-cover border-2 border-purple-200">
                                     <button type="button" onclick="clearTeamLogo()" class="text-xs text-red-500 hover:underline">ลบโลโก้</button>
+                                </div>
+                            </div>
+                            <hr class="border-purple-100">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">ชื่อผู้จัดการทีม</label>
+                                <input type="text" id="t_managerName" placeholder="เช่น พ.ต.ท. สมชาย ใจดี" class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">รูปผู้จัดการทีม</label>
+                                <input type="file" id="t_managerFile" accept="image/*" class="w-full text-sm border border-purple-200 rounded-lg px-3 py-2">
+                                <p class="text-xs text-gray-500 mt-1">JPG/PNG สูงสุด 500KB (Base64)</p>
+                                <input type="hidden" id="t_managerBase64">
+                                <div class="mt-3 flex items-center gap-3">
+                                    <img id="t_managerPreview" src="" alt="" class="hidden w-14 h-14 rounded-full object-cover border-2 border-purple-200">
+                                    <button type="button" onclick="clearManagerPhoto()" class="text-xs text-red-500 hover:underline">ลบรูป</button>
                                 </div>
                             </div>
                             <div class="flex gap-2">
@@ -284,7 +321,7 @@
                             <table class="w-full text-sm">
                                 <thead class="bg-purple-50 sticky top-0">
                                     <tr>
-                                        <th class="px-4 py-3 text-left">โลโก้</th>
+                                        <th class="px-4 py-3 text-left">โลโก้ / ผู้จัดการ</th>
                                         <th class="px-4 py-3 text-left">ชื่อทีม</th>
                                         <th class="px-4 py-3 text-center">จัดการ</th>
                                     </tr>
@@ -706,9 +743,17 @@
             document.getElementById('teamsBody').innerHTML = teams.map(t => `
                 <tr class="hover:bg-purple-50">
                     <td class="px-4 py-3">
-                        ${t.logo
-                            ? '<img src="' + t.logo + '" class="w-12 h-12 rounded-full object-cover border border-purple-200" alt="">'
-                            : '<div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-purple-400"><i class="fas fa-shield-alt"></i></div>'}
+                        <div class="flex items-end gap-2">
+                            ${t.logo
+                                ? '<img src="' + t.logo + '" class="w-14 h-14 rounded-full object-cover border-2 border-purple-300" alt="">'
+                                : '<div class="w-14 h-14 rounded-full bg-purple-100 flex items-center justify-center text-purple-400"><i class="fas fa-shield-alt"></i></div>'}
+                            <div class="flex flex-col items-center">
+                                ${t.managerPhoto
+                                    ? '<img src="' + t.managerPhoto + '" class="w-9 h-9 rounded-full object-cover border border-purple-200" alt="">'
+                                    : '<div class="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 text-xs"><i class="fas fa-user"></i></div>'}
+                                ${t.managerName ? '<span class="text-[10px] mt-0.5 px-1.5 py-0.5 border border-purple-200 rounded bg-white text-purple-800 max-w-[72px] truncate">' + t.managerName + '</span>' : ''}
+                            </div>
+                        </div>
                     </td>
                     <td class="px-4 py-3 font-medium">${t.name}</td>
                     <td class="px-4 py-3 text-center space-x-1">
@@ -748,11 +793,39 @@
             preview.classList.add('hidden');
         }
 
+        function clearManagerPhoto() {
+            document.getElementById('t_managerBase64').value = '';
+            const f = document.getElementById('t_managerFile');
+            if (f) f.value = '';
+            const preview = document.getElementById('t_managerPreview');
+            if (preview) { preview.src = ''; preview.classList.add('hidden'); }
+        }
+
+        document.getElementById('t_managerFile')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 500 * 1024) {
+                showToast('ไฟล์ใหญ่เกินไป (สูงสุด 500KB)');
+                e.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                document.getElementById('t_managerBase64').value = ev.target.result;
+                const preview = document.getElementById('t_managerPreview');
+                preview.src = ev.target.result;
+                preview.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+
         async function submitTeam() {
             const name = document.getElementById('t_name').value.trim();
             const logo = document.getElementById('t_logoBase64').value.trim();
+            const managerName = document.getElementById('t_managerName').value.trim();
+            const managerPhoto = document.getElementById('t_managerBase64').value.trim();
             if (!name) { showToast('กรุณากรอกชื่อทีม'); return; }
-            const data = { name, logo: logo || '' };
+            const data = { name, logo: logo || '', managerName: managerName || '', managerPhoto: managerPhoto || '' };
             const eid = document.getElementById('teamEditId').value;
             if (eid) {
                 await updateTeam(eid, data);
@@ -771,14 +844,14 @@
             document.getElementById('teamEditId').value = t.id;
             document.getElementById('t_name').value = t.name || '';
             document.getElementById('t_logoBase64').value = t.logo || '';
+            document.getElementById('t_managerName').value = t.managerName || '';
+            document.getElementById('t_managerBase64').value = t.managerPhoto || '';
             const preview = document.getElementById('t_logoPreview');
-            if (t.logo) {
-                preview.src = t.logo;
-                preview.classList.remove('hidden');
-            } else {
-                preview.src = '';
-                preview.classList.add('hidden');
-            }
+            if (t.logo) { preview.src = t.logo; preview.classList.remove('hidden'); }
+            else { preview.src = ''; preview.classList.add('hidden'); }
+            const mprev = document.getElementById('t_managerPreview');
+            if (t.managerPhoto) { mprev.src = t.managerPhoto; mprev.classList.remove('hidden'); }
+            else { mprev.src = ''; mprev.classList.add('hidden'); }
             document.getElementById('teamFormTitle').innerHTML = '<i class="fas fa-edit mr-2"></i>แก้ไขทีม';
             document.getElementById('teamSubmitText').textContent = 'อัปเดต';
         }
@@ -795,6 +868,7 @@
             document.getElementById('teamEditId').value = '';
             document.getElementById('teamForm').reset();
             clearTeamLogo();
+            clearManagerPhoto();
             document.getElementById('teamFormTitle').innerHTML = '<i class="fas fa-plus-circle mr-2"></i>เพิ่มทีม';
             document.getElementById('teamSubmitText').textContent = 'บันทึก';
         }
