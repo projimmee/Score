@@ -725,12 +725,18 @@
 
         async function fillTeamSelects() {
             cachedTeams = await getTeams();
+            // ใช้เฉพาะชื่อทีม — ไม่ใส่ base64 ใน option
+            const names = cachedTeams.map(t => t.name).filter(Boolean);
             const opts = '<option value="">-- เลือกทีม --</option>' +
-                cachedTeams.map(t => '<option value="' + t.name.replace(/"/g, '&quot;') + '">' + t.name + '</option>').join('');
+                names.map(n => '<option value="' + n.replace(/&/g,'&amp;').replace(/"/g,'&quot;') + '">' + n.replace(/</g,'&lt;') + '</option>').join('');
             ['r_teamA','r_teamB','s_teamA','s_teamB'].forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
                 const prev = el.value;
+                // ไม่ rebuild ถ้าจำนวนและรายชื่อเหมือนเดิม
+                const current = Array.from(el.options).slice(1).map(o => o.value).join('|');
+                const next = names.join('|');
+                if (current === next) return;
                 el.innerHTML = opts;
                 if (prev) el.value = prev;
             });
@@ -765,24 +771,48 @@
             await fillTeamSelects();
         }
 
-        // Logo upload -> base64
-        document.getElementById('t_logoFile')?.addEventListener('change', function(e) {
+
+        // ย่อรูปก่อนเก็บ Base64 กันหน้าค้าง
+        function compressImage(file, maxSize, quality) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = function() {
+                    URL.revokeObjectURL(url);
+                    let w = img.width, h = img.height;
+                    if (w > maxSize || h > maxSize) {
+                        if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
+                        else { w = Math.round(w * maxSize / h); h = maxSize; }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w; canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', quality || 0.72));
+                };
+                img.onerror = reject;
+                img.src = url;
+            });
+        }
+
+        // Logo upload -> compress -> base64
+        document.getElementById('t_logoFile')?.addEventListener('change', async function(e) {
             const file = e.target.files[0];
             if (!file) return;
-            if (file.size > 500 * 1024) {
-                showToast('ไฟล์ใหญ่เกินไป (สูงสุด 500KB)');
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('ไฟล์ใหญ่เกินไป (สูงสุด 2MB)');
                 e.target.value = '';
                 return;
             }
-            const reader = new FileReader();
-            reader.onload = function(ev) {
-                const base64 = ev.target.result;
+            try {
+                const base64 = await compressImage(file, 256, 0.7);
                 document.getElementById('t_logoBase64').value = base64;
                 const preview = document.getElementById('t_logoPreview');
                 preview.src = base64;
                 preview.classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
+            } catch (err) {
+                showToast('อ่านรูปไม่สำเร็จ');
+            }
         });
 
         function clearTeamLogo() {
@@ -801,22 +831,23 @@
             if (preview) { preview.src = ''; preview.classList.add('hidden'); }
         }
 
-        document.getElementById('t_managerFile')?.addEventListener('change', function(e) {
+        document.getElementById('t_managerFile')?.addEventListener('change', async function(e) {
             const file = e.target.files[0];
             if (!file) return;
-            if (file.size > 500 * 1024) {
-                showToast('ไฟล์ใหญ่เกินไป (สูงสุด 500KB)');
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('ไฟล์ใหญ่เกินไป (สูงสุด 2MB)');
                 e.target.value = '';
                 return;
             }
-            const reader = new FileReader();
-            reader.onload = function(ev) {
-                document.getElementById('t_managerBase64').value = ev.target.result;
+            try {
+                const base64 = await compressImage(file, 160, 0.7);
+                document.getElementById('t_managerBase64').value = base64;
                 const preview = document.getElementById('t_managerPreview');
-                preview.src = ev.target.result;
+                preview.src = base64;
                 preview.classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
+            } catch (err) {
+                showToast('อ่านรูปไม่สำเร็จ');
+            }
         });
 
         async function submitTeam() {
@@ -917,7 +948,13 @@
             await loadSchedule();
         }
 
-        window.addEventListener('storage', () => { loadResults(); loadSchedule(); loadTeams(); fillTeamSelects(); fillSportSelects(); loadSports(); });
+        let _storageTimer = null;
+        window.addEventListener('storage', () => {
+            clearTimeout(_storageTimer);
+            _storageTimer = setTimeout(() => {
+                loadResults(); loadSchedule(); loadTeams(); fillTeamSelects(); fillSportSelects();
+            }, 300);
+        });
     </script>
 </body>
 </html>

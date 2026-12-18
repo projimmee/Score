@@ -25,14 +25,6 @@ var auth = (typeof firebase !== 'undefined') ? firebase.auth() : null;
 var db = (typeof firebase !== 'undefined') ? firebase.firestore() : null;
 
 // Offline persistence (optional)
-if (db) {
-  try {
-    db.enablePersistence({ synchronizeTabs: true }).catch(function (err) {
-      if (err.code === 'failed-precondition') {
-        console.warn('Persistence: มีหลายแท็บเปิดอยู่');
-      } else if (err.code === 'unimplemented') {
-        console.warn('Persistence ไม่รองรับบนเบราว์เซอร์นี้');
-      }
-    });
-  } catch (e) { /* ignore */ }
-}
+// persistence ปิดไว้เพื่อลดอาการค้างบนบางเบราว์เซอร์
+// if (db) { db.enablePersistence(...); }
+
