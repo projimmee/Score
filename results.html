@@ -32,18 +32,19 @@
             display: block;
             margin-top: 2px;
             color: #6b21a8;
-            font-size: 10px;
-            line-height: 1.25;
+            font-size: 9px;
+            line-height: 1.2;
             text-align: center;
-            max-width: 90px;
-            word-break: break-word;
-            white-space: normal;
+            max-width: 72px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         @media (min-width: 640px) {
-            .manager-name { font-size: 11px; max-width: 110px; }
+            .manager-name { font-size: 10px; max-width: 90px; }
         }
         @media (min-width: 768px) {
-            .manager-name { font-size: 12px; max-width: 130px; }
+            .manager-name { font-size: 11px; max-width: 110px; }
         }
         /* บังคับแนวตั้งบนมือถือ */
         #rotateOverlay {
@@ -132,6 +133,7 @@
                                     <th class="px-4 py-3 text-left">วันที่</th>
                                     <th class="px-4 py-3 text-left">เวลา</th>
                                     <th class="px-4 py-3 text-left">ชนิดกีฬา</th>
+                                    <th class="px-3 py-3 text-center">คู่ที่</th>
                                     <th class="px-4 py-3 text-center">คู่แข่งขัน</th>
                                     <th class="px-4 py-3 text-left">สนาม</th>
                                     <th class="px-4 py-3 text-left">สถานะ</th>
@@ -225,7 +227,15 @@
 
         async function renderSchedule() {
             const list = await getSchedule();
-            const filtered = currentFilter === 'all' ? list : list.filter(r => r.sport === currentFilter);
+            let filtered = currentFilter === 'all' ? list.slice() : list.filter(r => r.sport === currentFilter);
+            filtered.sort((a, b) => {
+                const sa = (a.sportName || a.sport || '');
+                const sb = (b.sportName || b.sport || '');
+                if (sa !== sb) return sa.localeCompare(sb, 'th');
+                const pa = parseInt(a.pair, 10); const pb = parseInt(b.pair, 10);
+                if (!isNaN(pa) && !isNaN(pb)) return pa - pb;
+                return String(a.pair||'').localeCompare(String(b.pair||''), 'th');
+            });
             const tbody = document.getElementById('scheduleBody');
             const cards = document.getElementById('scheduleCards');
             const empty = document.getElementById('scheduleEmpty');
@@ -253,6 +263,7 @@
                     <td class="px-4 py-3 font-medium whitespace-nowrap">${r.date || '-'}</td>
                     <td class="px-4 py-3 whitespace-nowrap">${r.time || '-'}</td>
                     <td class="px-4 py-3"><span class="bg-purple-100 text-purple-800 text-xs px-3 py-1 rounded-full whitespace-nowrap">${r.sportName || ''}</span></td>
+                    <td class="px-3 py-3 text-center font-bold text-purple-700 whitespace-nowrap">${r.pair ? 'คู่ที่ ' + r.pair : '-'}</td>
                     <td class="px-4 py-4">${matchBlock(r, 'xl')}</td>
                     <td class="px-4 py-3 text-gray-600">${r.venue || '-'}</td>
                     <td class="px-4 py-3"><span class="${statusClass(r.status)} text-xs px-3 py-1 rounded-full font-medium whitespace-nowrap">${r.status || ''}</span></td>
@@ -262,8 +273,9 @@
             if (cards) {
                 cards.innerHTML = filtered.map(r => `
                     <div class="border border-purple-100 rounded-xl p-3 sm:p-4 bg-purple-50/50">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <span class="bg-purple-100 text-purple-800 text-xs px-2.5 py-1 rounded-full">${r.sportName || ''}</span>
+                            <span class="font-bold text-purple-700 text-sm">${r.pair ? 'คู่ที่ ' + r.pair : ''}</span>
                             <span class="${statusClass(r.status)} text-xs px-2.5 py-1 rounded-full font-medium">${r.status || ''}</span>
                         </div>
                         ${matchBlock(r, 'lg')}
