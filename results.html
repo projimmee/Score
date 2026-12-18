@@ -68,13 +68,8 @@
         <div class="container mx-auto px-4">
 
             <!-- Sport Filter -->
-            <div class="flex flex-wrap justify-center gap-2 mb-8">
+            <div id="sportFilters" class="flex flex-wrap justify-center gap-2 mb-8">
                 <button onclick="setFilter('all')" class="sport-filter sec-tab-active px-4 py-2 rounded-full text-sm font-medium transition">ทั้งหมด</button>
-                <button onclick="setFilter('football')" class="sport-filter bg-white text-purple-700 border border-purple-300 px-4 py-2 rounded-full text-sm font-medium hover:bg-purple-100 transition">ฟุตบอล</button>
-                <button onclick="setFilter('volleyball')" class="sport-filter bg-white text-purple-700 border border-purple-300 px-4 py-2 rounded-full text-sm font-medium hover:bg-purple-100 transition">วอลเลย์บอล</button>
-                <button onclick="setFilter('petanque')" class="sport-filter bg-white text-purple-700 border border-purple-300 px-4 py-2 rounded-full text-sm font-medium hover:bg-purple-100 transition">เปตอง</button>
-                <button onclick="setFilter('rowing')" class="sport-filter bg-white text-purple-700 border border-purple-300 px-4 py-2 rounded-full text-sm font-medium hover:bg-purple-100 transition">พายเรือ</button>
-                <button onclick="setFilter('triathlon')" class="sport-filter bg-white text-purple-700 border border-purple-300 px-4 py-2 rounded-full text-sm font-medium hover:bg-purple-100 transition">ไตรกีฬา</button>
             </div>
 
             <!-- ===== SCHEDULE SECTION ===== -->
@@ -150,15 +145,28 @@
 
         let currentFilter = 'all';
 
-        function setFilter(sport) {
+        function setFilter(sport, btn) {
             currentFilter = sport;
-            document.querySelectorAll('.sport-filter').forEach(btn => {
-                btn.classList.remove('sec-tab-active', 'bg-purple-700', 'text-white');
-                btn.classList.add('bg-white', 'text-purple-700', 'border', 'border-purple-300');
+            document.querySelectorAll('.sport-filter').forEach(b => {
+                b.classList.remove('sec-tab-active', 'bg-purple-700', 'text-white');
+                b.classList.add('bg-white', 'text-purple-700', 'border', 'border-purple-300');
             });
-            event.target.classList.add('sec-tab-active');
-            event.target.classList.remove('bg-white', 'text-purple-700', 'border', 'border-purple-300');
+            const el = btn || (typeof event !== 'undefined' ? event.target : null);
+            if (el) {
+                el.classList.add('sec-tab-active');
+                el.classList.remove('bg-white', 'text-purple-700', 'border', 'border-purple-300');
+            }
             refresh();
+        }
+
+        async function buildSportFilters() {
+            const sports = await getSports();
+            const box = document.getElementById('sportFilters');
+            if (!box) return;
+            box.innerHTML = '<button onclick="setFilter(\'all\', this)" class="sport-filter sec-tab-active px-4 py-2 rounded-full text-sm font-medium transition">ทั้งหมด</button>' +
+                sports.map(s =>
+                    '<button onclick="setFilter(\'' + s.key + '\', this)" class="sport-filter bg-white text-purple-700 border border-purple-300 px-4 py-2 rounded-full text-sm font-medium hover:bg-purple-100 transition">' + s.name + '</button>'
+                ).join('');
         }
 
         function statusClass(s) {
@@ -208,10 +216,8 @@
         async function renderResults() {
             const results = await getResults();
             const filtered = currentFilter === 'all' ? results : results.filter(r => r.sport === currentFilter);
-            const sportIcons = {
-                football: 'fa-futbol', volleyball: 'fa-volleyball',
-                petanque: 'fa-bowling-ball', rowing: 'fa-ship', triathlon: 'fa-person-swimming'
-            };
+            const sportIcons = {};
+            SPORT_LIST.forEach(s => { sportIcons[s.key] = s.icon || 'fa-medal'; });
             const grouped = {};
             filtered.forEach(r => {
                 if (!grouped[r.sport]) grouped[r.sport] = [];
@@ -273,8 +279,8 @@
             await renderResults();
         }
 
-        refresh();
-        window.addEventListener('storage', refresh);
+        buildSportFilters().then(refresh);
+        window.addEventListener('storage', () => { buildSportFilters(); refresh(); });
         setInterval(refresh, 5000);
     </script>
 </body>

@@ -13,13 +13,15 @@ const DEFAULT_SITE_SETTINGS = {
     bannerUrl: 'banner.jpg'
 };
 
-const SPORT_LIST = [
+const DEFAULT_SPORTS = [
     { key: 'football', name: 'ฟุตบอล', icon: 'fa-futbol' },
-    { key: 'volleyball', name: 'วอลเลย์บอล', icon: 'fa-volleyball' },
     { key: 'petanque', name: 'เปตอง', icon: 'fa-bowling-ball' },
     { key: 'rowing', name: 'พายเรือ', icon: 'fa-ship' },
     { key: 'triathlon', name: 'ไตรกีฬา', icon: 'fa-person-swimming' }
 ];
+
+// ใช้ cache ชั่วคราว — โหลดจริงด้วย getSports()
+let SPORT_LIST = [...DEFAULT_SPORTS];
 
 const DEFAULT_RESULTS = [];
 const DEFAULT_SCHEDULE = [];
@@ -32,11 +34,6 @@ function isFirebaseReady() {
                firebaseConfig.apiKey &&
                firebaseConfig.apiKey !== 'YOUR_API_KEY';
     } catch (e) { return false; }
-}
-
-function sportName(key) {
-    const s = SPORT_LIST.find(x => x.key === key);
-    return s ? s.name : key;
 }
 
 // ---------- Settings ----------
@@ -283,6 +280,75 @@ function deleteScheduleLocal(id) {
     return true;
 }
 
+
+
+// ---------- Sports ----------
+async function getSports() {
+    if (isFirebaseReady()) {
+        try {
+            const doc = await db.collection('settings').doc('sports').get();
+            if (doc.exists && Array.isArray(doc.data().list) && doc.data().list.length) {
+                SPORT_LIST = doc.data().list;
+                return SPORT_LIST;
+            }
+            // ยังไม่มี — บันทึก default
+            await db.collection('settings').doc('sports').set({ list: DEFAULT_SPORTS });
+            SPORT_LIST = [...DEFAULT_SPORTS];
+            return SPORT_LIST;
+        } catch (err) {
+            console.warn('Firestore getSports:', err.message);
+            return getSportsLocal();
+        }
+    }
+    return getSportsLocal();
+}
+
+function getSportsLocal() {
+    const data = localStorage.getItem('sportsTypes');
+    if (!data) {
+        localStorage.setItem('sportsTypes', JSON.stringify(DEFAULT_SPORTS));
+        SPORT_LIST = [...DEFAULT_SPORTS];
+        return SPORT_LIST;
+    }
+    SPORT_LIST = JSON.parse(data);
+    return SPORT_LIST;
+}
+
+async function saveSports(list) {
+    SPORT_LIST = list;
+    if (isFirebaseReady()) {
+        try {
+            await db.collection('settings').doc('sports').set({ list });
+            return list;
+        } catch (err) {
+            console.warn('Firestore saveSports:', err.message);
+        }
+    }
+    localStorage.setItem('sportsTypes', JSON.stringify(list));
+    window.dispatchEvent(new Event('storage'));
+    return list;
+}
+
+async function addSport(sport) {
+    // sport: { key, name, icon }
+    const list = await getSports();
+    if (list.find(s => s.key === sport.key || s.name === sport.name)) {
+        throw new Error('ประเภทกีฬานี้มีอยู่แล้ว');
+    }
+    list.push(sport);
+    return saveSports(list);
+}
+
+async function deleteSport(key) {
+    let list = await getSports();
+    list = list.filter(s => s.key !== key);
+    return saveSports(list);
+}
+
+function sportName(key) {
+    const s = SPORT_LIST.find(x => x.key === key);
+    return s ? s.name : key;
+}
 
 // ---------- Teams ----------
 async function getTeams() {

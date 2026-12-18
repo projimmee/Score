@@ -73,7 +73,7 @@
             <h1 class="text-3xl md:text-5xl font-bold mb-3 drop-shadow-lg" data-site-name>กีฬาวันค่ายเจ้าพระยาจักรี</h1>
             <p class="text-lg md:text-xl text-purple-200 mb-2" data-site-subtitle>กองกำกับการตำรวจตระเวนชายแดนที่ 31</p>
             <p class="text-base text-purple-100 mb-8 max-w-2xl mx-auto" data-site-tagline>รายงานผลการแข่งขันกีฬาอย่างเป็นทางการ</p>
-            <p class="text-sm text-purple-200 mb-8">ฟุตบอล • วอลเลย์บอล • เปตอง • พายเรือ • ไตรกีฬา</p>
+            <p class="text-sm text-purple-200 mb-8">รายงานผลการแข่งขันกีฬา</p>
             <div class="flex flex-wrap justify-center gap-4">
                 <a href="results.html" class="bg-white text-purple-800 px-8 py-3 rounded-full font-semibold hover:bg-purple-100 transition shadow-lg">
                     <i class="fas fa-calendar-check mr-2"></i>ตารางและผลการแข่งขัน
@@ -85,32 +85,8 @@
     <section class="py-16">
         <div class="container mx-auto px-4">
             <h2 class="text-3xl font-bold text-center text-purple-900 mb-12"><i class="fas fa-running mr-2"></i>ชนิดกีฬา</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
-                <div class="bg-white rounded-2xl shadow-lg p-6 text-center card-hover">
-                    <div class="sport-icon mx-auto mb-4"><i class="fas fa-futbol"></i></div>
-                    <h3 class="text-lg font-bold text-purple-800 mb-2">ฟุตบอล</h3>
-                    <a href="results.html#football" class="text-purple-600 hover:text-purple-800 font-medium text-sm">ดูผล <i class="fas fa-arrow-right ml-1"></i></a>
-                </div>
-                <div class="bg-white rounded-2xl shadow-lg p-6 text-center card-hover">
-                    <div class="sport-icon mx-auto mb-4"><i class="fas fa-volleyball"></i></div>
-                    <h3 class="text-lg font-bold text-purple-800 mb-2">วอลเลย์บอล</h3>
-                    <a href="results.html#volleyball" class="text-purple-600 hover:text-purple-800 font-medium text-sm">ดูผล <i class="fas fa-arrow-right ml-1"></i></a>
-                </div>
-                <div class="bg-white rounded-2xl shadow-lg p-6 text-center card-hover">
-                    <div class="sport-icon mx-auto mb-4"><i class="fas fa-bowling-ball"></i></div>
-                    <h3 class="text-lg font-bold text-purple-800 mb-2">เปตอง</h3>
-                    <a href="results.html#petanque" class="text-purple-600 hover:text-purple-800 font-medium text-sm">ดูผล <i class="fas fa-arrow-right ml-1"></i></a>
-                </div>
-                <div class="bg-white rounded-2xl shadow-lg p-6 text-center card-hover">
-                    <div class="sport-icon mx-auto mb-4"><i class="fas fa-ship"></i></div>
-                    <h3 class="text-lg font-bold text-purple-800 mb-2">พายเรือ</h3>
-                    <a href="results.html#rowing" class="text-purple-600 hover:text-purple-800 font-medium text-sm">ดูผล <i class="fas fa-arrow-right ml-1"></i></a>
-                </div>
-                <div class="bg-white rounded-2xl shadow-lg p-6 text-center card-hover">
-                    <div class="sport-icon mx-auto mb-4"><i class="fas fa-person-swimming"></i></div>
-                    <h3 class="text-lg font-bold text-purple-800 mb-2">ไตรกีฬา</h3>
-                    <a href="results.html#triathlon" class="text-purple-600 hover:text-purple-800 font-medium text-sm">ดูผล <i class="fas fa-arrow-right ml-1"></i></a>
-                </div>
+            <div id="sportsCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- โหลดจาก JS -->
             </div>
         </div>
     </section>
@@ -163,7 +139,22 @@
         document.getElementById('mobileMenuBtn').addEventListener('click', () => {
             document.getElementById('mobileMenu').classList.toggle('hidden');
         });
+        
+        async function loadSportsCards() {
+            const sports = await getSports();
+            const box = document.getElementById('sportsCards');
+            if (!box) return;
+            box.innerHTML = sports.map(s => `
+                <div class="bg-white rounded-2xl shadow-lg p-6 text-center card-hover">
+                    <div class="sport-icon mx-auto mb-4"><i class="fas ${s.icon || 'fa-medal'}"></i></div>
+                    <h3 class="text-lg font-bold text-purple-800 mb-2">${s.name}</h3>
+                    <a href="results.html" class="text-purple-600 hover:text-purple-800 font-medium text-sm">ดูผล <i class="fas fa-arrow-right ml-1"></i></a>
+                </div>
+            `).join('');
+        }
+
         checkAuth();
+        loadSportsCards();
         applySiteSettings();
         console.log('Firebase:', typeof isFirebaseReady === 'function' && isFirebaseReady() ? 'ONLINE' : 'OFFLINE');
 
