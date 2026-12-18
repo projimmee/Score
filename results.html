@@ -28,6 +28,24 @@
             .mobile-cards { display: none !important; }
         }
         .sport-filter { white-space: nowrap; }
+        .clickable-photo { cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+        .clickable-photo:hover { transform: scale(1.08); box-shadow: 0 4px 14px rgba(126,34,206,0.35); }
+        #imgModal {
+            display: none; position: fixed; inset: 0; z-index: 100000;
+            background: rgba(30,0,60,0.75); backdrop-filter: blur(4px);
+            align-items: center; justify-content: center; padding: 16px;
+        }
+        #imgModal.open { display: flex; }
+        #imgModal .modal-card {
+            background: white; border-radius: 1.25rem; max-width: 360px; width: 100%;
+            padding: 1.5rem; text-align: center; position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3); animation: modalIn 0.2s ease;
+        }
+        @keyframes modalIn { from { opacity:0; transform: scale(0.9); } to { opacity:1; transform: scale(1); } }
+        #imgModal .modal-close {
+            position: absolute; top: 10px; right: 14px; font-size: 1.5rem;
+            color: #7e22ce; cursor: pointer; line-height: 1;
+        }
         .manager-name {
             display: block;
             margin-top: 2px;
@@ -65,6 +83,13 @@
     </style>
 </head>
 <body class="bg-purple-50 text-gray-800">
+    <div id="imgModal" onclick="if(event.target===this)closeImgModal()">
+        <div class="modal-card">
+            <span class="modal-close" onclick="closeImgModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
     <nav class="bg-purple-900 text-white shadow-lg sticky top-0 z-50">
         <div class="container mx-auto px-4">
             <div class="flex justify-between items-center py-3">
@@ -346,10 +371,11 @@
             else if (size === 'md') cls = 'w-10 h-10';
             else cls = 'w-7 h-7';
             const t = findTeam(name);
+            const click = 'onclick="event.stopPropagation();openTeamModal(\'' + (name||'').replace(/'/g, "\\'") + '\')"';
             if (t && t.logo) {
-                return '<img src="' + t.logo + '" class="' + cls + ' rounded-full object-cover border-2 border-purple-300 shadow" alt="' + (name||'') + '">';
+                return '<img src="' + t.logo + '" ' + click + ' class="' + cls + ' rounded-full object-cover border-2 border-purple-300 shadow clickable-photo" alt="' + (name||'') + '" title="คลิกดูรายละเอียด">';
             }
-            return '<div class="' + cls + ' rounded-full bg-purple-100 inline-flex items-center justify-center text-purple-400 border border-purple-200 text-sm font-bold">' + ((name||'?').charAt(0)) + '</div>';
+            return '<div ' + click + ' class="' + cls + ' rounded-full bg-purple-100 inline-flex items-center justify-center text-purple-400 border border-purple-200 text-sm font-bold clickable-photo" title="คลิกดูรายละเอียด">' + ((name||'?').charAt(0)) + '</div>';
         }
 
         // side = 'left' | 'right'
@@ -366,9 +392,10 @@
             let managerPhoto = '<span class="' + mCls + '"></span>';
             let managerLabel = '<span></span>';
             if (t && (t.managerPhoto || t.managerName)) {
+                const mClick = 'onclick="event.stopPropagation();openTeamModal(\'' + (name||'').replace(/'/g, "\\'") + '\')"';
                 managerPhoto = t.managerPhoto
-                    ? '<img src="' + t.managerPhoto + '" class="' + mCls + ' rounded-full object-cover border border-purple-300 shadow-sm" alt="">'
-                    : '<div class="' + mCls + ' rounded-full bg-gray-100 inline-flex items-center justify-center text-gray-400 border border-gray-200"><i class="fas fa-user text-xs"></i></div>';
+                    ? '<img src="' + t.managerPhoto + '" ' + mClick + ' class="' + mCls + ' rounded-full object-cover border border-purple-300 shadow-sm clickable-photo" alt="" title="คลิกดูรายละเอียด">'
+                    : '<div ' + mClick + ' class="' + mCls + ' rounded-full bg-gray-100 inline-flex items-center justify-center text-gray-400 border border-gray-200 clickable-photo" title="คลิกดูรายละเอียด"><i class="fas fa-user text-xs"></i></div>';
                 managerLabel = t.managerName
                     ? '<span class="manager-name">' + t.managerName + '</span>'
                     : '<span></span>';
@@ -387,6 +414,34 @@
                 '<div>' + teamName + '</div><div>' + managerLabel + '</div>' +
             '</div>';
         }
+
+
+        function openTeamModal(name) {
+            const t = findTeam(name) || { name: name };
+            const logo = t.logo
+                ? '<img src="' + t.logo + '" class="w-28 h-28 mx-auto rounded-full object-cover border-4 border-purple-300 shadow-lg" alt="">'
+                : '<div class="w-28 h-28 mx-auto rounded-full bg-purple-100 flex items-center justify-center text-purple-400 text-4xl border-4 border-purple-200"><i class="fas fa-shield-alt"></i></div>';
+            const manager = (t.managerPhoto || t.managerName) ? (
+                '<div class="mt-5 pt-4 border-t border-purple-100">' +
+                    '<p class="text-xs text-gray-500 mb-2">ผู้จัดการทีม</p>' +
+                    (t.managerPhoto
+                        ? '<img src="' + t.managerPhoto + '" class="w-20 h-20 mx-auto rounded-full object-cover border-2 border-purple-300 shadow" alt="">'
+                        : '<div class="w-20 h-20 mx-auto rounded-full bg-gray-100 flex items-center justify-center text-gray-400 text-2xl"><i class="fas fa-user"></i></div>') +
+                    (t.managerName ? '<p class="mt-2 font-medium text-purple-800">' + t.managerName + '</p>' : '') +
+                '</div>'
+            ) : '';
+            document.getElementById('modalContent').innerHTML =
+                logo +
+                '<h3 class="mt-3 text-xl font-bold text-purple-900">' + (t.name || name || '') + '</h3>' +
+                manager;
+            document.getElementById('imgModal').classList.add('open');
+        }
+        function closeImgModal() {
+            document.getElementById('imgModal').classList.remove('open');
+        }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeImgModal();
+        });
 
         async function refresh() {
             try { allTeams = await getTeams(); } catch(e) { allTeams = []; }
