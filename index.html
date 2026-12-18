@@ -172,7 +172,7 @@
             try { teams = await getTeams(); } catch(e) {}
             const logo = (name) => {
                 const t = teams.find(x => x.name === name);
-                return (t && t.logo) ? '<img src="'+t.logo+'" class="w-6 h-6 rounded-full object-cover inline-block mr-1 align-middle" alt="">' : '';
+                return (t && t.logo) ? '<img src="'+t.logo+'" class="w-12 h-12 rounded-full object-cover inline-block mr-2 align-middle border-2 border-purple-200 shadow" alt="">' : '';
             };
             const results = (await getResults()).slice(0, 4);
             document.getElementById('latestResults').innerHTML = results.map(r => `
