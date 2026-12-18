@@ -59,7 +59,7 @@
         <div class="container mx-auto px-4 text-center">
             <h1 class="text-3xl md:text-4xl font-bold mb-2"><i class="fas fa-calendar-check mr-3"></i>ตารางและผลการแข่งขัน</h1>
             <p class="text-purple-100"><span data-site-name>กีฬาวันค่ายเจ้าพระยาจักรี</span>
-                <span class="text-xs bg-white/20 px-2 py-1 rounded-full ml-2">● อัปเดตสด</span>
+                <span id="connStatus" class="text-xs bg-white/20 px-2 py-1 rounded-full ml-2">● ตรวจสอบ...</span>
             </p>
         </div>
     </section>
@@ -134,6 +134,19 @@
         });
         checkAuth();
         applySiteSettings();
+
+        // แสดงสถานะการเชื่อมต่อ
+        (function showConnStatus() {
+            const el = document.getElementById('connStatus');
+            if (!el) return;
+            if (typeof isFirebaseReady === 'function' && isFirebaseReady()) {
+                el.textContent = '● ออนไลน์ (Firebase)';
+                el.className = 'text-xs bg-green-500/80 px-2 py-1 rounded-full ml-2';
+            } else {
+                el.textContent = '● ออฟไลน์ (localStorage)';
+                el.className = 'text-xs bg-orange-500/80 px-2 py-1 rounded-full ml-2';
+            }
+        })();
 
         let currentFilter = 'all';
 

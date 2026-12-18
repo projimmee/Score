@@ -165,6 +165,7 @@
         });
         checkAuth();
         applySiteSettings();
+        console.log('Firebase:', typeof isFirebaseReady === 'function' && isFirebaseReady() ? 'ONLINE' : 'OFFLINE');
 
         async function loadLatest() {
             const results = (await getResults()).slice(0, 4);
