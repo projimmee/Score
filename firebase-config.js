@@ -2,7 +2,6 @@
 // Firebase Configuration - Score (score-c678a)
 // ใช้แบบ compat (ไม่ใช้ import) ให้โหลดกับ <script> ได้
 // ============================================================
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
   apiKey: "AIzaSyB8bN0-pydOOXXz2gMYUkQRTPP1rIXKf8s",
   authDomain: "score-c678a.firebaseapp.com",

@@ -185,7 +185,11 @@
                     <td class="px-5 py-3 font-medium">${r.date || '-'}</td>
                     <td class="px-5 py-3">${r.time || '-'}</td>
                     <td class="px-5 py-3"><span class="bg-purple-100 text-purple-800 text-xs px-3 py-1 rounded-full">${r.sportName || ''}</span></td>
-                    <td class="px-5 py-3 font-medium">${r.match || '-'}</td>
+                    <td class="px-5 py-3 font-medium">
+                        ${r.teamA || r.teamB
+                            ? teamLogo(r.teamA) + (r.teamA||'') + ' <span class="text-purple-400 mx-1">VS</span> ' + teamLogo(r.teamB) + (r.teamB||'')
+                            : (r.match || '-')}
+                    </td>
                     <td class="px-5 py-3 text-gray-600">${r.venue || '-'}</td>
                     <td class="px-5 py-3"><span class="${statusClass(r.status)} text-xs px-3 py-1 rounded-full font-medium">${r.status || ''}</span></td>
                 </tr>
@@ -216,13 +220,13 @@
                         <div class="p-5 space-y-3">
                             ${items.map(r => `
                                 <div class="flex flex-wrap justify-between items-center bg-purple-50 rounded-lg p-4 gap-2">
-                                    <div class="flex-1 min-w-[100px] text-right font-medium">${r.teamA}</div>
+                                    <div class="flex-1 min-w-[100px] text-right font-medium flex items-center justify-end gap-1">${teamLogo(r.teamA)}<span>${r.teamA}</span></div>
                                     <div class="text-center px-4">
                                         <span class="text-xl font-bold text-purple-700">${formatScore(r)}</span>
                                         ${r.note ? '<div class="text-xs text-orange-600 mt-0.5">' + r.note + '</div>' : ''}
                                         <div class="text-xs text-gray-500 mt-1">${r.round || ''} · ${r.date || ''}</div>
                                     </div>
-                                    <div class="flex-1 min-w-[100px] font-medium">${r.teamB}</div>
+                                    <div class="flex-1 min-w-[100px] font-medium flex items-center gap-1">${teamLogo(r.teamB)}<span>${r.teamB}</span></div>
                                 </div>
                             `).join('')}
                         </div>
@@ -232,7 +236,19 @@
             document.getElementById('resultsContainer').innerHTML = html;
         }
 
+        let allTeams = [];
+
+        function teamLogo(name) {
+            if (!name || !allTeams.length) return '';
+            const t = allTeams.find(x => x.name === name);
+            if (t && t.logo) {
+                return '<img src="' + t.logo + '" class="w-7 h-7 rounded-full object-cover inline-block mr-1.5 align-middle border border-purple-200" alt="">';
+            }
+            return '';
+        }
+
         async function refresh() {
+            try { allTeams = await getTeams(); } catch(e) { allTeams = []; }
             await renderSchedule();
             await renderResults();
         }

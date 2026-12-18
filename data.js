@@ -283,6 +283,108 @@ function deleteScheduleLocal(id) {
     return true;
 }
 
+
+// ---------- Teams ----------
+async function getTeams() {
+    if (isFirebaseReady()) {
+        try {
+            const snap = await db.collection('teams').get();
+            const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            list.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'th'));
+            return list;
+        } catch (err) {
+            console.warn('Firestore getTeams:', err.message);
+            return getTeamsLocal();
+        }
+    }
+    return getTeamsLocal();
+}
+
+function getTeamsLocal() {
+    let data = localStorage.getItem('sportsTeams');
+    if (!data) {
+        data = JSON.stringify([]);
+        localStorage.setItem('sportsTeams', data);
+    }
+    return JSON.parse(data);
+}
+
+async function addTeam(team) {
+    // team: { name, logo (base64) }
+    if (isFirebaseReady()) {
+        try {
+            const ref = await db.collection('teams').add({
+                ...team,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            return { id: ref.id, ...team };
+        } catch (err) {
+            console.warn('Firestore addTeam:', err.message);
+            return addTeamLocal(team);
+        }
+    }
+    return addTeamLocal(team);
+}
+
+function addTeamLocal(team) {
+    const list = getTeamsLocal();
+    team.id = Date.now();
+    list.push(team);
+    localStorage.setItem('sportsTeams', JSON.stringify(list));
+    window.dispatchEvent(new Event('storage'));
+    return team;
+}
+
+async function updateTeam(id, updated) {
+    if (isFirebaseReady()) {
+        try {
+            await db.collection('teams').doc(String(id)).update(updated);
+            return true;
+        } catch (err) {
+            console.warn('Firestore updateTeam:', err.message);
+            return updateTeamLocal(id, updated);
+        }
+    }
+    return updateTeamLocal(id, updated);
+}
+
+function updateTeamLocal(id, updated) {
+    const list = getTeamsLocal();
+    const i = list.findIndex(t => t.id == id);
+    if (i !== -1) {
+        list[i] = { ...list[i], ...updated };
+        localStorage.setItem('sportsTeams', JSON.stringify(list));
+        window.dispatchEvent(new Event('storage'));
+        return true;
+    }
+    return false;
+}
+
+async function deleteTeam(id) {
+    if (isFirebaseReady()) {
+        try {
+            await db.collection('teams').doc(String(id)).delete();
+            return true;
+        } catch (err) {
+            console.warn('Firestore deleteTeam:', err.message);
+            return deleteTeamLocal(id);
+        }
+    }
+    return deleteTeamLocal(id);
+}
+
+function deleteTeamLocal(id) {
+    const list = getTeamsLocal().filter(t => t.id != id);
+    localStorage.setItem('sportsTeams', JSON.stringify(list));
+    window.dispatchEvent(new Event('storage'));
+    return true;
+}
+
+function getTeamByName(teams, name) {
+    if (!name) return null;
+    return teams.find(t => t.name === name) || null;
+}
+
 function formatScore(result) {
     if (typeof result.scoreA === 'string' && (result.scoreA.includes(',') || result.scoreA.includes(':'))) {
         if (!result.scoreB) return result.scoreA;

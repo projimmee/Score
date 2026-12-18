@@ -168,6 +168,12 @@
         console.log('Firebase:', typeof isFirebaseReady === 'function' && isFirebaseReady() ? 'ONLINE' : 'OFFLINE');
 
         async function loadLatest() {
+            let teams = [];
+            try { teams = await getTeams(); } catch(e) {}
+            const logo = (name) => {
+                const t = teams.find(x => x.name === name);
+                return (t && t.logo) ? '<img src="'+t.logo+'" class="w-6 h-6 rounded-full object-cover inline-block mr-1 align-middle" alt="">' : '';
+            };
             const results = (await getResults()).slice(0, 4);
             document.getElementById('latestResults').innerHTML = results.map(r => `
                 <div class="bg-purple-50 rounded-xl p-5 border-l-4 border-purple-600">
@@ -176,9 +182,9 @@
                         <span class="text-sm text-gray-500">${r.date || ''}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                        <span class="font-semibold text-sm">${r.teamA}</span>
+                        <span class="font-semibold text-sm">${logo(r.teamA)}${r.teamA}</span>
                         <span class="text-xl font-bold text-purple-700 mx-2">${formatScore(r)}</span>
-                        <span class="font-semibold text-sm">${r.teamB}</span>
+                        <span class="font-semibold text-sm">${logo(r.teamB)}${r.teamB}</span>
                     </div>
                     ${r.note ? '<p class="text-xs text-orange-600 mt-1 text-center">' + r.note + '</p>' : ''}
                 </div>

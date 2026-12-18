@@ -67,6 +67,7 @@
             <div class="flex flex-wrap border-b border-purple-200 gap-4 md:gap-6">
                 <button onclick="switchTab('results')" id="tab-results" class="tab-active pb-3 px-1 text-sm"><i class="fas fa-list-ol mr-1"></i> ผลการแข่งขัน</button>
                 <button onclick="switchTab('schedule')" id="tab-schedule" class="pb-3 px-1 text-sm text-gray-500 hover:text-purple-700"><i class="fas fa-calendar-alt mr-1"></i> ตารางการแข่งขัน</button>
+                <button onclick="switchTab('teams')" id="tab-teams" class="pb-3 px-1 text-sm text-gray-500 hover:text-purple-700"><i class="fas fa-users mr-1"></i> จัดการทีม</button>
                 <button onclick="switchTab('settings')" id="tab-settings" class="pb-3 px-1 text-sm text-gray-500 hover:text-purple-700"><i class="fas fa-sliders-h mr-1"></i> ตั้งค่าเว็บไซต์</button>
             </div>
         </div>
@@ -95,11 +96,15 @@
                             </div>
                             <div>
                                 <label class="block text-sm font-medium mb-1">ทีม / ผู้เล่น A</label>
-                                <input type="text" id="r_teamA" class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                <select id="r_teamA" class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                    <option value="">-- เลือกทีม --</option>
+                                </select>
                             </div>
                             <div>
                                 <label class="block text-sm font-medium mb-1">ทีม / ผู้เล่น B</label>
-                                <input type="text" id="r_teamB" class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                <select id="r_teamB" class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                    <option value="">-- เลือกทีม --</option>
+                                </select>
                             </div>
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
@@ -178,8 +183,20 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-sm font-medium mb-1">คู่แข่งขัน / รายการ</label>
-                                <input type="text" id="s_match" placeholder="ทีม A vs ทีม B" class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                <label class="block text-sm font-medium mb-1">ทีม A</label>
+                                <select id="s_teamA" class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                    <option value="">-- เลือกทีม --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">ทีม B</label>
+                                <select id="s_teamB" class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                    <option value="">-- เลือกทีม --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">รายละเอียดเพิ่มเติม (ถ้ามี)</label>
+                                <input type="text" id="s_matchNote" placeholder="เช่น รอบคัดเลือก นัดที่ 1" class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
                             </div>
                             <div>
                                 <label class="block text-sm font-medium mb-1">สนาม / สถานที่</label>
@@ -221,6 +238,59 @@
                                     </tr>
                                 </thead>
                                 <tbody id="schedBody" class="divide-y"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- TEAMS TAB -->
+        <div id="panel-teams" class="hidden container mx-auto px-4 py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-2xl shadow-lg p-6 sticky top-24">
+                        <h2 class="text-xl font-bold text-purple-900 mb-4" id="teamFormTitle"><i class="fas fa-plus-circle mr-2"></i>เพิ่มทีม</h2>
+                        <form id="teamForm" onsubmit="return false;" class="space-y-4">
+                            <input type="hidden" id="teamEditId">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">ชื่อทีม</label>
+                                <input type="text" id="t_name" placeholder="เช่น ตชด.315" class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">โลโก้ทีม</label>
+                                <input type="file" id="t_logoFile" accept="image/*" class="w-full text-sm border border-purple-200 rounded-lg px-3 py-2">
+                                <p class="text-xs text-gray-500 mt-1">รองรับ JPG, PNG — จะแปลงเป็น Base64 อัตโนมัติ</p>
+                                <input type="hidden" id="t_logoBase64">
+                                <div class="mt-3 flex items-center gap-3">
+                                    <img id="t_logoPreview" src="" alt="" class="hidden w-16 h-16 rounded-full object-cover border-2 border-purple-200">
+                                    <button type="button" onclick="clearTeamLogo()" class="text-xs text-red-500 hover:underline">ลบโลโก้</button>
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="submitTeam()" class="flex-1 bg-purple-700 hover:bg-purple-600 text-white font-semibold py-2.5 rounded-lg"><i class="fas fa-save mr-1"></i><span id="teamSubmitText">บันทึก</span></button>
+                                <button onclick="resetTeamForm()" type="button" class="px-4 bg-gray-200 hover:bg-gray-300 rounded-lg"><i class="fas fa-undo"></i></button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <div class="bg-purple-800 text-white px-6 py-3 flex justify-between items-center">
+                            <h2 class="text-lg font-bold"><i class="fas fa-users mr-2"></i>รายชื่อทีม</h2>
+                            <span class="text-sm bg-purple-600 px-3 py-1 rounded-full" id="teamCount">0</span>
+                        </div>
+                        <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
+                            <table class="w-full text-sm">
+                                <thead class="bg-purple-50 sticky top-0">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left">โลโก้</th>
+                                        <th class="px-4 py-3 text-left">ชื่อทีม</th>
+                                        <th class="px-4 py-3 text-center">จัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teamsBody" class="divide-y"></tbody>
                             </table>
                         </div>
                     </div>
@@ -303,17 +373,20 @@
                 const u = JSON.parse(localStorage.getItem('loggedInUser') || '{}');
                 document.getElementById('usernameDisplay').textContent = (u.username||'') + (u.role?' ('+u.role+')':'');
             }
-            loadResults(); loadSchedule(); loadSettingsForm(); applySiteSettings();
+            loadResults(); loadSchedule(); loadSettingsForm(); loadTeams(); fillTeamSelects(); applySiteSettings();
         }
         initAdmin();
 
         function switchTab(tab) {
-            ['results','schedule','settings'].forEach(t => {
-                document.getElementById('panel-'+t).classList.toggle('hidden', t !== tab);
-                document.getElementById('tab-'+t).className = t === tab
+            ['results','schedule','teams','settings'].forEach(t => {
+                const panel = document.getElementById('panel-'+t);
+                const tabBtn = document.getElementById('tab-'+t);
+                if (panel) panel.classList.toggle('hidden', t !== tab);
+                if (tabBtn) tabBtn.className = t === tab
                     ? 'tab-active pb-3 px-1 text-sm'
                     : 'pb-3 px-1 text-sm text-gray-500 hover:text-purple-700';
             });
+            if (tab === 'teams') loadTeams();
         }
 
         function showToast(msg) {
@@ -410,16 +483,23 @@
         }
         async function submitSchedule() {
             const map = {football:'ฟุตบอล',volleyball:'วอลเลย์บอล',petanque:'เปตอง',rowing:'พายเรือ',triathlon:'ไตรกีฬา'};
+            const teamA = document.getElementById('s_teamA').value.trim();
+            const teamB = document.getElementById('s_teamB').value.trim();
+            const note = document.getElementById('s_matchNote').value.trim();
+            let matchStr = teamA && teamB ? (teamA + ' VS ' + teamB) : (teamA || teamB || '');
+            if (note) matchStr = matchStr ? (matchStr + ' (' + note + ')') : note;
             const data = {
                 date: document.getElementById('s_date').value.trim(),
                 time: document.getElementById('s_time').value.trim(),
                 sport: document.getElementById('s_sport').value,
                 sportName: map[document.getElementById('s_sport').value],
-                match: document.getElementById('s_match').value.trim(),
+                teamA: teamA,
+                teamB: teamB,
+                match: matchStr,
                 venue: document.getElementById('s_venue').value.trim(),
                 status: document.getElementById('s_status').value
             };
-            if (!data.date || !data.match) { showToast('กรุณากรอกวันที่และคู่แข่งขัน'); return; }
+            if (!data.date || !data.match) { showToast('กรุณากรอกวันที่และเลือกทีม'); return; }
             const eid = document.getElementById('schedEditId').value;
             if (eid) { await updateScheduleItem(eid, data); showToast('แก้ไขตารางสำเร็จ'); }
             else { await addScheduleItem(data); showToast('เพิ่มตารางสำเร็จ'); }
@@ -432,7 +512,9 @@
             document.getElementById('s_date').value = r.date||'';
             document.getElementById('s_time').value = r.time||'';
             document.getElementById('s_sport').value = r.sport;
-            document.getElementById('s_match').value = r.match||'';
+            document.getElementById('s_teamA').value = r.teamA||'';
+            document.getElementById('s_teamB').value = r.teamB||'';
+            document.getElementById('s_matchNote').value = '';
             document.getElementById('s_venue').value = r.venue||'';
             document.getElementById('s_status').value = r.status||'กำลังจะแข่ง';
             document.getElementById('schedFormTitle').innerHTML = '<i class="fas fa-edit mr-2"></i>แก้ไขรายการแข่งขัน';
@@ -480,26 +562,168 @@
         }
 
         
+
+        // --- Teams ---
+        let cachedTeams = [];
+
+        async function fillTeamSelects() {
+            cachedTeams = await getTeams();
+            const opts = '<option value="">-- เลือกทีม --</option>' +
+                cachedTeams.map(t => '<option value="' + t.name.replace(/"/g, '&quot;') + '">' + t.name + '</option>').join('');
+            ['r_teamA','r_teamB','s_teamA','s_teamB'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const prev = el.value;
+                el.innerHTML = opts;
+                if (prev) el.value = prev;
+            });
+        }
+
+        async function loadTeams() {
+            const teams = await getTeams();
+            cachedTeams = teams;
+            document.getElementById('teamCount').textContent = teams.length + ' ทีม';
+            document.getElementById('teamsBody').innerHTML = teams.map(t => `
+                <tr class="hover:bg-purple-50">
+                    <td class="px-4 py-3">
+                        ${t.logo
+                            ? '<img src="' + t.logo + '" class="w-12 h-12 rounded-full object-cover border border-purple-200" alt="">'
+                            : '<div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-purple-400"><i class="fas fa-shield-alt"></i></div>'}
+                    </td>
+                    <td class="px-4 py-3 font-medium">${t.name}</td>
+                    <td class="px-4 py-3 text-center space-x-1">
+                        <button onclick="editTeam('${t.id}')" class="text-blue-600 p-1"><i class="fas fa-edit"></i></button>
+                        <button onclick="removeTeam('${t.id}')" class="text-red-500 p-1"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('') || '<tr><td colspan="3" class="px-4 py-8 text-center text-gray-500">ยังไม่มีทีม</td></tr>';
+            await fillTeamSelects();
+        }
+
+        // Logo upload -> base64
+        document.getElementById('t_logoFile')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 500 * 1024) {
+                showToast('ไฟล์ใหญ่เกินไป (สูงสุด 500KB)');
+                e.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const base64 = ev.target.result;
+                document.getElementById('t_logoBase64').value = base64;
+                const preview = document.getElementById('t_logoPreview');
+                preview.src = base64;
+                preview.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function clearTeamLogo() {
+            document.getElementById('t_logoBase64').value = '';
+            document.getElementById('t_logoFile').value = '';
+            const preview = document.getElementById('t_logoPreview');
+            preview.src = '';
+            preview.classList.add('hidden');
+        }
+
+        async function submitTeam() {
+            const name = document.getElementById('t_name').value.trim();
+            const logo = document.getElementById('t_logoBase64').value.trim();
+            if (!name) { showToast('กรุณากรอกชื่อทีม'); return; }
+            const data = { name, logo: logo || '' };
+            const eid = document.getElementById('teamEditId').value;
+            if (eid) {
+                await updateTeam(eid, data);
+                showToast('แก้ไขทีมสำเร็จ');
+            } else {
+                await addTeam(data);
+                showToast('เพิ่มทีมสำเร็จ');
+            }
+            resetTeamForm();
+            await loadTeams();
+        }
+
+        async function editTeam(id) {
+            const t = (await getTeams()).find(x => x.id == id);
+            if (!t) return;
+            document.getElementById('teamEditId').value = t.id;
+            document.getElementById('t_name').value = t.name || '';
+            document.getElementById('t_logoBase64').value = t.logo || '';
+            const preview = document.getElementById('t_logoPreview');
+            if (t.logo) {
+                preview.src = t.logo;
+                preview.classList.remove('hidden');
+            } else {
+                preview.src = '';
+                preview.classList.add('hidden');
+            }
+            document.getElementById('teamFormTitle').innerHTML = '<i class="fas fa-edit mr-2"></i>แก้ไขทีม';
+            document.getElementById('teamSubmitText').textContent = 'อัปเดต';
+        }
+
+        async function removeTeam(id) {
+            if (confirm('ลบทีมนี้?')) {
+                await deleteTeam(id);
+                showToast('ลบทีมสำเร็จ');
+                await loadTeams();
+            }
+        }
+
+        function resetTeamForm() {
+            document.getElementById('teamEditId').value = '';
+            document.getElementById('teamForm').reset();
+            clearTeamLogo();
+            document.getElementById('teamFormTitle').innerHTML = '<i class="fas fa-plus-circle mr-2"></i>เพิ่มทีม';
+            document.getElementById('teamSubmitText').textContent = 'บันทึก';
+        }
+
         async function clearAllData() {
-            if (!confirm('ต้องการล้างผลการแข่งขันและตารางการแข่งขันทั้งหมดใช่หรือไม่?\n(การตั้งค่าเว็บไซต์จะไม่ถูกลบ)')) return;
-            if (isFirebaseReady()) {
+            if (!confirm('ต้องการลบตารางการแข่งขันและผลการแข่งขันทั้งหมดใช่หรือไม่?\n(การตั้งค่าเว็บไซต์จะไม่ถูกลบ)')) return;
+
+            let deletedResults = 0;
+            let deletedSchedule = 0;
+
+            // ลบจาก Firebase
+            if (typeof isFirebaseReady === 'function' && isFirebaseReady() && db) {
                 try {
                     const rSnap = await db.collection('results').get();
                     const sSnap = await db.collection('schedule').get();
-                    const batch = db.batch();
-                    rSnap.docs.forEach(d => batch.delete(d.ref));
-                    sSnap.docs.forEach(d => batch.delete(d.ref));
-                    await batch.commit();
-                } catch (e) { console.warn(e); }
+
+                    // ลบทีละชุด (สูงสุด 400 ต่อ batch)
+                    async function deleteInBatches(docs) {
+                        let count = 0;
+                        for (let i = 0; i < docs.length; i += 400) {
+                            const batch = db.batch();
+                            const chunk = docs.slice(i, i + 400);
+                            chunk.forEach(d => batch.delete(d.ref));
+                            await batch.commit();
+                            count += chunk.length;
+                        }
+                        return count;
+                    }
+
+                    deletedResults = await deleteInBatches(rSnap.docs);
+                    deletedSchedule = await deleteInBatches(sSnap.docs);
+                } catch (e) {
+                    console.warn('Firebase clear error:', e);
+                    showToast('ลบบน Firebase ไม่สำเร็จ: ' + (e.message || e));
+                }
             }
+
+            // ลบจาก localStorage
             localStorage.removeItem('sportsResults');
             localStorage.removeItem('sportsSchedule');
-            showToast('ล้างข้อมูลการแข่งขันทั้งหมดแล้ว');
+            localStorage.setItem('sportsResults', JSON.stringify([]));
+            localStorage.setItem('sportsSchedule', JSON.stringify([]));
+
+            showToast('ลบแล้ว: ผล ' + deletedResults + ' รายการ, ตาราง ' + deletedSchedule + ' รายการ');
             await loadResults();
             await loadSchedule();
         }
 
-        window.addEventListener('storage', () => { loadResults(); loadSchedule(); });
+        window.addEventListener('storage', () => { loadResults(); loadSchedule(); loadTeams(); fillTeamSelects(); });
     </script>
 </body>
 </html>
