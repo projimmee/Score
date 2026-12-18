@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ | กีฬาวันค่ายเจ้าพระยาจักรี</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        purple: {
+                            50: '#faf5ff', 100: '#f3e8ff', 200: '#e9d5ff', 300: '#d8b4fe',
+                            400: '#c084fc', 500: '#a855f7', 600: '#9333ea', 700: '#7e22ce',
+                            800: '#6b21a8', 900: '#581c87', 950: '#3b0764',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Sarabun', sans-serif; }
+        .login-bg {
+            background: linear-gradient(135deg, #3b0764 0%, #581c87 40%, #7e22ce 100%);
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="login-bg">
+    <div class="min-h-screen flex items-center justify-center px-4 py-12">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="bg-gradient-to-r from-purple-800 to-purple-600 text-white p-8 text-center">
+                <img data-logo src="logo.jpg" alt="Logo" class="w-20 h-20 rounded-full mx-auto mb-4 border-4 border-white/50 shadow-xl object-cover">
+                <h1 class="text-2xl font-bold" data-site-name>กีฬาวันค่ายเจ้าพระยาจักรี</h1>
+                <p class="text-purple-200 text-sm mt-1" data-site-subtitle>กองกำกับการตำรวจตระเวนชายแดนที่ 31</p>
+                <p class="text-purple-200 text-xs mt-1">เข้าสู่ระบบเจ้าหน้าที่ / ผู้ดูแล</p>
+            </div>
+
+            <div class="p-8">
+                <div id="loginForm">
+                    <div class="mb-5">
+                        <label class="block text-gray-700 font-medium mb-2">อีเมล / ชื่อผู้ใช้</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-3 text-purple-500"><i class="fas fa-user"></i></span>
+                            <input type="text" id="username" placeholder="admin หรือ admin@email.com"
+                                class="w-full pl-10 pr-4 py-3 border border-purple-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition">
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-2">รหัสผ่าน</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-3 text-purple-500"><i class="fas fa-lock"></i></span>
+                            <input type="password" id="password" placeholder="กรอกรหัสผ่าน"
+                                class="w-full pl-10 pr-4 py-3 border border-purple-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition">
+                        </div>
+                    </div>
+
+                    <div id="errorMsg" class="hidden mb-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm"></div>
+                    <div id="successMsg" class="hidden mb-4 p-3 bg-green-100 text-green-700 rounded-lg text-sm"></div>
+
+                    <button onclick="handleLogin()" id="loginBtn"
+                        class="w-full bg-purple-700 hover:bg-purple-600 text-white font-semibold py-3 rounded-xl transition shadow-lg">
+                        <i class="fas fa-sign-in-alt mr-2"></i><span id="loginBtnText">เข้าสู่ระบบ</span>
+                    </button>
+                </div>
+
+                <div class="mt-8 p-4 bg-purple-50 rounded-xl border border-purple-100">
+                    <p class="text-sm font-semibold text-purple-800 mb-2"><i class="fas fa-info-circle mr-1"></i> บัญชีทดสอบ (โหมด Offline)</p>
+                    <div class="text-sm text-gray-600 space-y-1">
+                        <p><strong>แอดมิน:</strong> admin / admin123</p>
+                        <p><strong>เจ้าหน้าที่:</strong> staff / staff123</p>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">* เมื่อเชื่อม Firebase ให้สร้าง user ใน Authentication Console</p>
+                </div>
+
+                <div id="firebaseStatus" class="mt-4 text-center text-xs text-gray-500"></div>
+
+                <div class="mt-6 text-center">
+                    <a href="index.html" class="text-purple-600 hover:text-purple-800 text-sm font-medium">
+                        <i class="fas fa-arrow-left mr-1"></i> กลับสู่หน้าแรก
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="firebase-config.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // Show Firebase status
+        document.addEventListener('DOMContentLoaded', () => {
+            const status = document.getElementById('firebaseStatus');
+            if (typeof isFirebaseReady === 'function' && isFirebaseReady()) {
+                status.innerHTML = '<span class="text-green-600"><i class="fas fa-cloud mr-1"></i>เชื่อมต่อ Firebase แล้ว</span>';
+            } else {
+                status.innerHTML = '<span class="text-orange-500"><i class="fas fa-database mr-1"></i>โหมด Offline (localStorage) — ตั้งค่า Firebase ใน firebase-config.js</span>';
+            }
+
+            // Redirect if already logged in
+            if (isFirebaseReady()) {
+                auth.onAuthStateChanged(user => {
+                    if (user) window.location.href = 'admin.html';
+                });
+            } else if (localStorage.getItem('loggedInUser')) {
+                window.location.href = 'admin.html';
+            }
+        });
+
+        async function handleLogin() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMsg');
+            const successMsg = document.getElementById('successMsg');
+            const btn = document.getElementById('loginBtn');
+            const btnText = document.getElementById('loginBtnText');
+
+            errorMsg.classList.add('hidden');
+            successMsg.classList.add('hidden');
+
+            if (!username || !password) {
+                errorMsg.textContent = 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            btnText.textContent = 'กำลังเข้าสู่ระบบ...';
+
+            const result = await login(username, password);
+
+            if (result.success) {
+                successMsg.textContent = 'เข้าสู่ระบบสำเร็จ! กำลังนำทาง...';
+                successMsg.classList.remove('hidden');
+                setTimeout(() => { window.location.href = 'admin.html'; }, 800);
+            } else {
+                errorMsg.textContent = result.error || 'เข้าสู่ระบบไม่สำเร็จ';
+                errorMsg.classList.remove('hidden');
+                btn.disabled = false;
+                btnText.textContent = 'เข้าสู่ระบบ';
+            }
+        }
+
+        document.getElementById('password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+    </script>
+</body>
+</html>
