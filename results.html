@@ -236,15 +236,13 @@
             empty.classList.add('hidden');
 
             const matchBlock = (r, size) => r.teamA || r.teamB ? `
-                <div class="flex items-center justify-center gap-3 sm:gap-5 flex-wrap">
-                    <div class="flex flex-col items-center gap-1 min-w-[80px]">
+                <div class="flex items-center justify-center gap-3 sm:gap-6 flex-wrap">
+                    <div class="flex flex-col items-center min-w-[90px]">
                         ${teamBlock(r.teamA, size)}
-                        <span class="font-semibold text-xs sm:text-sm text-center mt-1">${r.teamA||''}</span>
                     </div>
                     <span class="text-purple-500 font-bold text-base sm:text-lg">VS</span>
-                    <div class="flex flex-col items-center gap-1 min-w-[80px]">
+                    <div class="flex flex-col items-center min-w-[90px]">
                         ${teamBlock(r.teamB, size)}
-                        <span class="font-semibold text-xs sm:text-sm text-center mt-1">${r.teamB||''}</span>
                     </div>
                 </div>` : `<span class="font-medium">${r.match || '-'}</span>`;
 
@@ -299,18 +297,16 @@
                         <div class="p-5 space-y-3">
                             ${items.map(r => `
                                 <div class="flex flex-wrap justify-between items-center bg-purple-50 rounded-lg p-4 gap-2">
-                                    <div class="flex-1 min-w-[110px] flex flex-col items-center gap-1">
+                                    <div class="flex-1 min-w-[110px] flex flex-col items-center">
                                         ${teamBlock(r.teamA, 'xl')}
-                                        <span class="font-semibold text-sm text-center mt-1">${r.teamA}</span>
                                     </div>
                                     <div class="text-center px-3 sm:px-4">
                                         <span class="text-xl sm:text-2xl font-bold text-purple-700">${formatScore(r)}</span>
                                         ${r.note ? '<div class="text-xs text-orange-600 mt-0.5">' + r.note + '</div>' : ''}
                                         <div class="text-xs text-gray-500 mt-1">${r.round || ''} · ${r.date || ''}</div>
                                     </div>
-                                    <div class="flex-1 min-w-[110px] flex flex-col items-center gap-1">
+                                    <div class="flex-1 min-w-[110px] flex flex-col items-center">
                                         ${teamBlock(r.teamB, 'xl')}
-                                        <span class="font-semibold text-sm text-center mt-1">${r.teamB}</span>
                                     </div>
                                 </div>
                             `).join('')}
@@ -342,24 +338,32 @@
             return '<div class="' + cls + ' rounded-full bg-purple-100 inline-flex items-center justify-center text-purple-400 border border-purple-200 text-sm font-bold">' + ((name||'?').charAt(0)) + '</div>';
         }
 
-        // โลโก้ทีม + รูปผู้จัดการ (เล็กกว่า) + ชื่อผู้จัดการในกรอบ
+        // เลย์เอาต์:
+        // [โลโก้ใหญ่]  [รูปผู้จัดการเล็ก]
+        //  ชื่อทีม     [ชื่อผู้จัดการในกรอบ]
         function teamBlock(name, size) {
             size = size || 'lg';
             const t = findTeam(name);
             const mCls = size === 'xl' ? 'w-9 h-9 sm:w-10 sm:h-10' : 'w-8 h-8 sm:w-9 sm:h-9';
-            let managerHtml = '';
+            const logo = teamLogo(name, size);
+            const teamName = '<span class="font-semibold text-xs sm:text-sm text-center leading-tight">' + (name || '') + '</span>';
+
+            let managerPhoto = '';
+            let managerLabel = '';
             if (t && (t.managerPhoto || t.managerName)) {
-                const photo = t.managerPhoto
+                managerPhoto = t.managerPhoto
                     ? '<img src="' + t.managerPhoto + '" class="' + mCls + ' rounded-full object-cover border border-purple-300 shadow-sm" alt="">'
                     : '<div class="' + mCls + ' rounded-full bg-gray-100 inline-flex items-center justify-center text-gray-400 border border-gray-200"><i class="fas fa-user text-xs"></i></div>';
-                const label = t.managerName
+                managerLabel = t.managerName
                     ? '<span class="manager-frame">' + t.managerName + '</span>'
                     : '';
-                managerHtml = '<div class="flex flex-col items-center">' + photo + label + '</div>';
             }
-            return '<div class="flex items-end justify-center gap-1.5 sm:gap-2">' +
-                '<div class="flex flex-col items-center">' + teamLogo(name, size) + '</div>' +
-                managerHtml +
+
+            return '<div class="inline-grid grid-cols-2 gap-x-2 gap-y-1 items-center justify-items-center">' +
+                '<div>' + logo + '</div>' +
+                '<div>' + managerPhoto + '</div>' +
+                '<div>' + teamName + '</div>' +
+                '<div>' + managerLabel + '</div>' +
             '</div>';
         }
 
@@ -371,7 +375,7 @@
 
         buildSportFilters().then(refresh);
         window.addEventListener('storage', () => { buildSportFilters(); refresh(); });
-        setInterval(refresh, 5000);
+        setInterval(refresh, 5 * 60 * 1000);
     </script>
 </body>
 </html>
