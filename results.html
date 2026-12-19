@@ -378,41 +378,12 @@
             return '<div ' + click + ' class="' + cls + ' rounded-full bg-purple-100 inline-flex items-center justify-center text-purple-400 border border-purple-200 text-sm font-bold clickable-photo" title="คลิกดูรายละเอียด">' + ((name||'?').charAt(0)) + '</div>';
         }
 
-        // side = 'left' | 'right'
-        // left:  [โลโก้ใหญ่] [รูปผู้จัดการ]     right: [รูปผู้จัดการ] [โลโก้ใหญ่]
-        //         ชื่อทีม    ชื่อผู้จัดการ              ชื่อผู้จัดการ    ชื่อทีม
+        // แสดงเฉพาะโลโก้ + ชื่อทีม (ผู้จัดการดูได้เมื่อคลิกโลโก้)
         function teamBlock(name, size, side) {
             size = size || 'lg';
-            side = side || 'left';
-            const t = findTeam(name);
-            const mCls = size === 'xl' ? 'w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10' : 'w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9';
             const logo = teamLogo(name, size);
             const teamName = '<span class="font-semibold text-[11px] sm:text-sm text-center leading-tight break-words max-w-[90px] sm:max-w-[110px] md:max-w-[130px] block">' + (name || '') + '</span>';
-
-            let managerPhoto = '<span class="' + mCls + '"></span>';
-            let managerLabel = '<span></span>';
-            if (t && (t.managerPhoto || t.managerName)) {
-                const mClick = 'onclick="event.stopPropagation();openTeamModal(\'' + (name||'').replace(/'/g, "\\'") + '\')"';
-                managerPhoto = t.managerPhoto
-                    ? '<img src="' + t.managerPhoto + '" ' + mClick + ' class="' + mCls + ' rounded-full object-cover border border-purple-300 shadow-sm clickable-photo" alt="" title="คลิกดูรายละเอียด">'
-                    : '<div ' + mClick + ' class="' + mCls + ' rounded-full bg-gray-100 inline-flex items-center justify-center text-gray-400 border border-gray-200 clickable-photo" title="คลิกดูรายละเอียด"><i class="fas fa-user text-xs"></i></div>';
-                managerLabel = t.managerName
-                    ? '<span class="manager-name">' + t.managerName + '</span>'
-                    : '<span></span>';
-            }
-
-            if (side === 'right') {
-                // [รูปผู้จัดการ] [โลโก้] / ชื่อผู้จัดการ ชื่อทีม
-                return '<div class="inline-grid grid-cols-2 gap-x-2 gap-y-1 items-center justify-items-center">' +
-                    '<div>' + managerPhoto + '</div><div>' + logo + '</div>' +
-                    '<div>' + managerLabel + '</div><div>' + teamName + '</div>' +
-                '</div>';
-            }
-            // left: [โลโก้] [รูปผู้จัดการ] / ชื่อทีม ชื่อผู้จัดการ
-            return '<div class="inline-grid grid-cols-2 gap-x-2 gap-y-1 items-center justify-items-center">' +
-                '<div>' + logo + '</div><div>' + managerPhoto + '</div>' +
-                '<div>' + teamName + '</div><div>' + managerLabel + '</div>' +
-            '</div>';
+            return '<div class="flex flex-col items-center gap-1">' + logo + teamName + '</div>';
         }
 
 
